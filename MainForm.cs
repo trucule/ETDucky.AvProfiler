@@ -187,27 +187,13 @@ public sealed class MainForm : Form
     {
         var page = new TabPage("Results");
 
-        // Toolbar — Save / Load / Compare. Sits above the split so it
-        // doesn't fight with the grids for vertical space.
-        var toolbar = new FlowLayoutPanel
-        {
-            Dock          = DockStyle.Top,
-            Height        = 40,
-            Padding       = new Padding(8, 8, 8, 4),
-            FlowDirection = FlowDirection.LeftToRight,
-        };
-        var saveBtn = new Button { Text = "Save report...",   Width = 130, Height = 26 };
-        saveBtn.Click += (_, _) => SaveReport();
-        var compareBtn = new Button { Text = "Compare to saved...", Width = 160, Height = 26, Margin = new Padding(8, 0, 0, 0) };
-        compareBtn.Click += (_, _) => CompareToSaved();
-        var clearBtn = new Button { Text = "Clear comparison", Width = 140, Height = 26, Margin = new Padding(8, 0, 0, 0), Enabled = false };
-        clearBtn.Click += (_, _) => ClearComparison(clearBtn);
-        _clearComparisonButton = clearBtn;
-        toolbar.Controls.Add(saveBtn);
-        toolbar.Controls.Add(compareBtn);
-        toolbar.Controls.Add(clearBtn);
-        page.Controls.Add(toolbar);
-
+        // WinForms docking-order gotcha: when a Dock=Top control is added
+        // BEFORE a Dock=Fill control, the Fill control gets the full
+        // client area and the Top control overlays on it, clipping the
+        // top of the Fill content (the grids' column headers in this
+        // case). The fix is to add the Fill-docked content FIRST so it
+        // claims the full area, then add the Top toolbar so it carves
+        // out its strip and shrinks the Fill content appropriately.
         var split = new SplitContainer
         {
             Dock        = DockStyle.Fill,
@@ -268,6 +254,29 @@ public sealed class MainForm : Form
         split.Panel2.Controls.Add(bottomLayout);
 
         page.Controls.Add(split);
+
+        // Toolbar — Save / Load / Compare. Added AFTER the Fill-docked
+        // split so it docks above without clipping the grid headers
+        // (see the comment at the top of this method).
+        var toolbar = new FlowLayoutPanel
+        {
+            Dock          = DockStyle.Top,
+            Height        = 40,
+            Padding       = new Padding(8, 8, 8, 4),
+            FlowDirection = FlowDirection.LeftToRight,
+        };
+        var saveBtn = new Button { Text = "Save report...",   Width = 130, Height = 26 };
+        saveBtn.Click += (_, _) => SaveReport();
+        var compareBtn = new Button { Text = "Compare to saved...", Width = 160, Height = 26, Margin = new Padding(8, 0, 0, 0) };
+        compareBtn.Click += (_, _) => CompareToSaved();
+        var clearBtn = new Button { Text = "Clear comparison", Width = 140, Height = 26, Margin = new Padding(8, 0, 0, 0), Enabled = false };
+        clearBtn.Click += (_, _) => ClearComparison(clearBtn);
+        _clearComparisonButton = clearBtn;
+        toolbar.Controls.Add(saveBtn);
+        toolbar.Controls.Add(compareBtn);
+        toolbar.Controls.Add(clearBtn);
+        page.Controls.Add(toolbar);
+
         return page;
     }
 
@@ -275,18 +284,9 @@ public sealed class MainForm : Form
     {
         var page = new TabPage("Recommend");
 
-        var header = new Label
-        {
-            Dock      = DockStyle.Top,
-            Height    = 56,
-            Padding   = new Padding(16, 12, 16, 12),
-            Text      = "Recommended exclusions, ranked by observed cost. " +
-                        "Always review the safety note before applying — some hot paths " +
-                        "should NOT be excluded (system folders, user Downloads).",
-            ForeColor = SystemColors.GrayText,
-        };
-        page.Controls.Add(header);
-
+        // See BuildResultsTab — Fill-docked content added first, then the
+        // Top-docked header, so the header carves out its strip rather
+        // than overlaying on the panel.
         _recommendationsPanel = new FlowLayoutPanel
         {
             Dock             = DockStyle.Fill,
@@ -302,6 +302,18 @@ public sealed class MainForm : Form
                 c.Width = _recommendationsPanel.ClientSize.Width - 32;
         };
         page.Controls.Add(_recommendationsPanel);
+
+        var header = new Label
+        {
+            Dock      = DockStyle.Top,
+            Height    = 56,
+            Padding   = new Padding(16, 12, 16, 12),
+            Text      = "Recommended exclusions, ranked by observed cost. " +
+                        "Always review the safety note before applying — some hot paths " +
+                        "should NOT be excluded (system folders, user Downloads).",
+            ForeColor = SystemColors.GrayText,
+        };
+        page.Controls.Add(header);
         return page;
     }
 
