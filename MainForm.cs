@@ -1,13 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
-using System.Linq;
+using System.Globalization;
 using System.Reflection;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using ETDucky.AvProfiler.Models;
 using ETDucky.AvProfiler.Services;
 
@@ -317,7 +309,7 @@ public sealed class MainForm : Form
         return page;
     }
 
-    private TabPage BuildHelpTab()
+    private static TabPage BuildHelpTab()
     {
         var page = new TabPage("Help");
         var tb = new TextBox
@@ -508,7 +500,7 @@ public sealed class MainForm : Form
     }
 
     private static double EstimateTaxFraction(
-        IReadOnlyList<IrpLatencyEvent> events, BaselineProbe.Result baseline)
+        List<IrpLatencyEvent> events, BaselineProbe.Result baseline)
     {
         if (events.Count == 0) return 0;
         long aboveBaseline = 0;
@@ -550,7 +542,7 @@ public sealed class MainForm : Form
             _minifiltersGrid.Rows.Add(
                 m.DriverName,
                 string.IsNullOrEmpty(m.VendorProduct) ? "(unknown)" : m.VendorProduct,
-                m.Altitude.ToString("F0"),
+                m.Altitude.ToString("F0", CultureInfo.CurrentCulture),
                 m.Instances);
         }
 
@@ -578,7 +570,7 @@ public sealed class MainForm : Form
     private static void PopulateHotGrid(
         DataGridView g,
         IReadOnlyList<HotEntry> rows,
-        IReadOnlyDictionary<string, HotEntry>? previousByKey = null)
+        Dictionary<string, HotEntry>? previousByKey = null)
     {
         g.Rows.Clear();
         foreach (var r in rows)
@@ -588,7 +580,7 @@ public sealed class MainForm : Form
             // mean) render as -X%, regressions as +X%. Keys missing from
             // the previous report show "(new)" so users can spot freshly-
             // appearing hot paths.
-            string meanCell = r.MeanLatencyMicroseconds.ToString();
+            string meanCell = r.MeanLatencyMicroseconds.ToString(CultureInfo.CurrentCulture);
             if (previousByKey is not null)
             {
                 if (previousByKey.TryGetValue(r.Key, out var prev) && prev.MeanLatencyMicroseconds > 0)
@@ -607,10 +599,10 @@ public sealed class MainForm : Form
             g.Rows.Add(
                 r.Key,
                 r.EventCount,
-                (r.TotalLatencyMicroseconds / 1000.0).ToString("F1"),
+                (r.TotalLatencyMicroseconds / 1000.0).ToString("F1", CultureInfo.CurrentCulture),
                 meanCell,
                 r.P95LatencyMicroseconds,
-                r.BaselineMultiplier.ToString("F1") + "x");
+                r.BaselineMultiplier.ToString("F1", CultureInfo.CurrentCulture) + "x");
         }
     }
 
@@ -826,7 +818,7 @@ public sealed class MainForm : Form
         grid.Columns.Add(NewTextCol("Total", "Total (ms)",    120));
         grid.Columns.Add(NewTextCol("Mean",  "Mean (μs)",     100));
         foreach (var r in rows)
-            grid.Rows.Add(r.File, r.Count, r.Total.ToString("F1"), r.Mean);
+            grid.Rows.Add(r.File, r.Count, r.Total.ToString("F1", CultureInfo.CurrentCulture), r.Mean);
         dlg.Controls.Add(grid);
         dlg.ShowDialog(this);
     }

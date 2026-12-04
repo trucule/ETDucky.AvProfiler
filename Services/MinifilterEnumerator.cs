@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using ETDucky.AvProfiler.Models;
 
 namespace ETDucky.AvProfiler.Services;
@@ -78,7 +74,7 @@ public static class MinifilterEnumerator
             // The "----  ----  ..." line marks the start of data rows.
             if (!seenDashes)
             {
-                if (trimmed.TrimStart().StartsWith("---")) seenDashes = true;
+                if (trimmed.TrimStart().StartsWith("---", StringComparison.Ordinal)) seenDashes = true;
                 continue;
             }
 

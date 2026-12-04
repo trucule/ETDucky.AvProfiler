@@ -1,10 +1,7 @@
-using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using ETDucky.AvProfiler.Models;
-using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Parsers;
-using Microsoft.Diagnostics.Tracing.Parsers.Kernel;
 using Microsoft.Diagnostics.Tracing.Session;
 
 namespace ETDucky.AvProfiler.Services;
@@ -63,7 +60,7 @@ public sealed class IrpLatencyCapture : IDisposable
         // running on the same host (e.g. one for msbuild, one for
         // chrome) without colliding. 14-char suffix keeps total length
         // under the 248-char SCM limit even with the prefix.
-        _sessionName = "ETDuckyAvProfiler_" + Guid.NewGuid().ToString("N").Substring(0, 14);
+        _sessionName = string.Concat("ETDuckyAvProfiler_", Guid.NewGuid().ToString("N").AsSpan(0, 14));
     }
 
     /// <summary>

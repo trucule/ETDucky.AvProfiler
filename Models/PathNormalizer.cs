@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -107,7 +104,7 @@ public static class PathNormalizer
     /// (device → DOS letter). Drives that don't exist return ERROR
     /// and are skipped silently.
     /// </summary>
-    private static IReadOnlyDictionary<string, string> BuildDeviceMap()
+    private static Dictionary<string, string> BuildDeviceMap()
     {
         // Use a case-insensitive comparer so we tolerate weird-cased
         // device prefixes coming out of the ETW stream.
@@ -133,9 +130,13 @@ public static class PathNormalizer
         return map;
     }
 
+    // CA1838 flags StringBuilder marshalling for its copying cost. This is
+    // called 26 times, once per run, so the cost does not matter.
+#pragma warning disable CA1838
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern uint QueryDosDeviceW(
         string lpDeviceName,
         StringBuilder lpTargetPath,
         int ucchMax);
+#pragma warning restore CA1838
 }

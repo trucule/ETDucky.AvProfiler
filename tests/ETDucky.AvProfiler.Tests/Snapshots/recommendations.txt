@@ -1,0 +1,101 @@
+== msbuild.exe | process=True
+msbuild.exe is a known development tool whose I/O is running at 6.8x baseline latency. A process-level exclusion is safer than excluding all the directories it touches.
+(no safety note)
+-- Defender
+# Run in elevated PowerShell:
+Add-MpPreference -ExclusionProcess 'msbuild.exe'
+-- CrowdStrike
+# CrowdStrike Falcon: process exclusions are configured per-policy.
+# Falcon Console → Endpoint Security → Policies → (your policy) →
+# Exclusions → ML Exclusions → Add
+# Value: **\msbuild.exe
+-- SentinelOne
+# Management Console → Sentinels → Exclusions → New Exclusion
+# Type: Path
+# Path: **\msbuild.exe
+# Mode: Performance Focus
+-- Sophos
+# Sophos Central → Endpoint → Policies → Threat Protection →
+# Exclusions → Add → Exclusion Type: Process
+# Value: <full-path-to>\msbuild.exe
+-- Generic
+# Process to add to your AV's process-exclusion list:
+msbuild.exe
+== D:\src\app | process=False
+I/O against this directory ran at 4.2x baseline latency across 12 operations during the capture window.
+(no safety note)
+-- Defender
+# Run in elevated PowerShell:
+Add-MpPreference -ExclusionPath 'D:\src\app'
+-- CrowdStrike
+# Falcon Console → Endpoint Security → Policies → (your policy) →
+# Exclusions → Sensor Visibility Exclusions → Add
+# Pattern: D:\src\app\**
+# Type: Sensor Visibility
+# Pattern type: Glob
+-- SentinelOne
+# Management Console → Sentinels → Exclusions → New Exclusion
+# Type: Path
+# Path: D:\src\app
+# Subfolders: Yes
+# Mode: Performance Focus (Suppress alerts)
+-- Sophos
+# Sophos Central → Endpoint → Policies → Threat Protection →
+# Settings → Scanning Exclusions → Add Exclusion
+# Exclusion Type: File or folder (Windows)
+# Value: D:\src\app
+-- Generic
+# Path to add to your AV's path-exclusion list:
+D:\src\app
+== C:\Windows\Temp | process=False
+I/O against this directory ran at 9.0x baseline latency across 7 operations during the capture window.
+DO NOT EXCLUDE. System paths under C:\Windows must be scanned. If this is genuinely your bottleneck, investigate WHY a system path is being hammered — that's usually a sign of a misbehaving app or driver.
+-- Defender
+# Run in elevated PowerShell:
+Add-MpPreference -ExclusionPath 'C:\Windows\Temp'
+-- CrowdStrike
+# Falcon Console → Endpoint Security → Policies → (your policy) →
+# Exclusions → Sensor Visibility Exclusions → Add
+# Pattern: C:\Windows\Temp\**
+# Type: Sensor Visibility
+# Pattern type: Glob
+-- SentinelOne
+# Management Console → Sentinels → Exclusions → New Exclusion
+# Type: Path
+# Path: C:\Windows\Temp
+# Subfolders: Yes
+# Mode: Performance Focus (Suppress alerts)
+-- Sophos
+# Sophos Central → Endpoint → Policies → Threat Protection →
+# Settings → Scanning Exclusions → Add Exclusion
+# Exclusion Type: File or folder (Windows)
+# Value: C:\Windows\Temp
+-- Generic
+# Path to add to your AV's path-exclusion list:
+C:\Windows\Temp
+== C:\Users\me\Downloads | process=False
+I/O against this directory ran at 3.0x baseline latency across 7 operations during the capture window.
+REVIEW BEFORE APPLYING. \Downloads is where users download and store untrusted files. Excluding it removes a critical layer of defence. Prefer a more specific subdirectory if you can.
+-- Defender
+# Run in elevated PowerShell:
+Add-MpPreference -ExclusionPath 'C:\Users\me\Downloads'
+-- CrowdStrike
+# Falcon Console → Endpoint Security → Policies → (your policy) →
+# Exclusions → Sensor Visibility Exclusions → Add
+# Pattern: C:\Users\me\Downloads\**
+# Type: Sensor Visibility
+# Pattern type: Glob
+-- SentinelOne
+# Management Console → Sentinels → Exclusions → New Exclusion
+# Type: Path
+# Path: C:\Users\me\Downloads
+# Subfolders: Yes
+# Mode: Performance Focus (Suppress alerts)
+-- Sophos
+# Sophos Central → Endpoint → Policies → Threat Protection →
+# Settings → Scanning Exclusions → Add Exclusion
+# Exclusion Type: File or folder (Windows)
+# Value: C:\Users\me\Downloads
+-- Generic
+# Path to add to your AV's path-exclusion list:
+C:\Users\me\Downloads

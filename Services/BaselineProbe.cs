@@ -1,8 +1,4 @@
-using System;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Threading;
 
 namespace ETDucky.AvProfiler.Services;
 
@@ -54,7 +50,7 @@ public sealed class BaselineProbe
     public static Result Measure(CancellationToken cancel = default)
     {
         var dir = Path.Combine(Path.GetTempPath(),
-            "ETDuckyAvProfiler_baseline_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            string.Concat("ETDuckyAvProfiler_baseline_", Guid.NewGuid().ToString("N").AsSpan(0, 8)));
         Directory.CreateDirectory(dir);
 
         try

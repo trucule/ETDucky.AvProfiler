@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using ETDucky.AvProfiler.Models;
 
 namespace ETDucky.AvProfiler.Services;
@@ -37,7 +34,7 @@ public static class ExclusionGenerator
         "rustc.exe", "cargo.exe",
         "tsc.cmd", "tsc.exe", "webpack.cmd",
         "git.exe", "git-merge-octopus.exe",
-        "code.exe", "Code.exe", "rider64.exe", "idea64.exe", "pycharm64.exe",
+        "code.exe", "rider64.exe", "idea64.exe", "pycharm64.exe",
         "ninja.exe", "cmake.exe", "bazel.exe",
         "tsc-bundled.cmd",
     };
@@ -123,7 +120,7 @@ public static class ExclusionGenerator
         }
         foreach (var sub in DangerousUserSubdirs)
         {
-            if (path.IndexOf(sub, StringComparison.OrdinalIgnoreCase) >= 0)
+            if (path.Contains(sub, StringComparison.OrdinalIgnoreCase))
                 return "REVIEW BEFORE APPLYING. " + sub + " is where users download and store " +
                        "untrusted files. Excluding it removes a critical layer of defence. " +
                        "Prefer a more specific subdirectory if you can.";
@@ -131,7 +128,7 @@ public static class ExclusionGenerator
         return null;
     }
 
-    private static IReadOnlyDictionary<VendorKey, string> BuildCommandsForPath(
+    private static Dictionary<VendorKey, string> BuildCommandsForPath(
         string path, IReadOnlySet<VendorKey> vendors)
     {
         var d = new Dictionary<VendorKey, string>();
@@ -166,7 +163,7 @@ public static class ExclusionGenerator
         return d;
     }
 
-    private static IReadOnlyDictionary<VendorKey, string> BuildCommandsForProcess(
+    private static Dictionary<VendorKey, string> BuildCommandsForProcess(
         string processName, IReadOnlySet<VendorKey> vendors)
     {
         var d = new Dictionary<VendorKey, string>();

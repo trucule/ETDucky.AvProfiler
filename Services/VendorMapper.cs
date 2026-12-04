@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using ETDucky.AvProfiler.Models;
 
 namespace ETDucky.AvProfiler.Services;
@@ -23,11 +21,14 @@ public static class VendorMapper
         // managed endpoints it may be disabled in favour of a third-party
         // AV but the driver is still loaded — checked-but-inactive).
         ("WdFilter",             "Microsoft Defender",                      (VendorKey?)VendorKey.Defender),
+        // Listed before MpFilter: matching is a case-insensitive substring
+        // test and "ampfilter" contains "mpfilter", so the other order named
+        // the Cisco driver as Microsoft Defender (legacy).
+        ("ampfilter",            "Cisco Secure Endpoint",                   null),
         ("MpFilter",             "Microsoft Defender (legacy)",             VendorKey.Defender),
 
         // CrowdStrike Falcon
         ("CSAgent",              "CrowdStrike Falcon Sensor",               VendorKey.CrowdStrike),
-        ("csagent",              "CrowdStrike Falcon Sensor",               VendorKey.CrowdStrike),
 
         // SentinelOne
         ("SentinelMonitor",      "SentinelOne Agent",                       VendorKey.SentinelOne),
@@ -35,7 +36,6 @@ public static class VendorMapper
 
         // Sophos
         ("SAVOnAccess",          "Sophos Anti-Virus (on-access)",           VendorKey.Sophos),
-        ("savonaccess",          "Sophos Anti-Virus (on-access)",           VendorKey.Sophos),
         ("SophosED",             "Sophos Endpoint Defense",                 VendorKey.Sophos),
 
         // ESET — recognised but no exclusion-command template in v1
@@ -70,7 +70,6 @@ public static class VendorMapper
         ("CyOptics",             "Cylance (BlackBerry Protect)",            null),
 
         // Cisco Secure Endpoint (formerly AMP for Endpoints)
-        ("ampfilter",            "Cisco Secure Endpoint",                   null),
         ("ImmunetProtect",       "Cisco Immunet / Secure Endpoint",         null),
 
         // Microsoft Defender for Endpoint sensor (separate from base WdFilter)

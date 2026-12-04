@@ -1,7 +1,6 @@
-using System;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace ETDucky.AvProfiler.Services;
@@ -93,10 +92,12 @@ public sealed class ProcessTracker
         catch { /* if we can't enumerate, fall back to OnProcessStart only */ }
     }
 
+    private static readonly SearchValues<char> PathSeparators = SearchValues.Create("\\/");
+
     private static string ExtractBasename(string imageFileName)
     {
         if (string.IsNullOrEmpty(imageFileName)) return string.Empty;
-        var lastSlash = imageFileName.LastIndexOfAny(new[] { '\\', '/' });
+        var lastSlash = imageFileName.AsSpan().LastIndexOfAny(PathSeparators);
         return lastSlash >= 0 ? imageFileName[(lastSlash + 1)..] : imageFileName;
     }
 

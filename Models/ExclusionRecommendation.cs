@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace ETDucky.AvProfiler.Models;
 
 /// <summary>

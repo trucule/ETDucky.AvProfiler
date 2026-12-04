@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using ETDucky.AvProfiler.Models;
 
 namespace ETDucky.AvProfiler.Services;
@@ -30,7 +27,7 @@ public static class HotEntryAggregator
         IEnumerable<IrpLatencyEvent> events, BaselineProbe.Result baseline, int topN = 25)
         => Aggregate(events, e => PathNormalizer.ExtensionOf(e.Path), baseline, topN);
 
-    private static IReadOnlyList<HotEntry> Aggregate(
+    private static List<HotEntry> Aggregate(
         IEnumerable<IrpLatencyEvent> events,
         Func<IrpLatencyEvent, string> keyOf,
         BaselineProbe.Result baseline,
@@ -45,12 +42,11 @@ public static class HotEntryAggregator
         var rows = new List<HotEntry>();
         foreach (var g in groups)
         {
-            var samples = g.ToList();
-            if (samples.Count == 0) continue;
+            var samples = g.ToList();   // GroupBy never yields an empty group
 
             var total = samples.Sum(s => s.DurationMicroseconds);
             var mean  = total / samples.Count;
-            var p95   = Percentile(samples.Select(s => s.DurationMicroseconds), 0.95);
+            var p95   = Percentile95(samples.Select(s => s.DurationMicroseconds));
 
             // Multiplier: compare against the op-mix-weighted baseline.
             // Each sample's expected baseline depends on its operation
@@ -84,9 +80,7 @@ public static class HotEntryAggregator
     private static double ExpectedBaselineMean(
         List<IrpLatencyEvent> samples, BaselineProbe.Result baseline)
     {
-        if (samples.Count == 0) return 0;
-
-        double sum = 0;
+double sum = 0;
         foreach (var s in samples)
         {
             sum += s.Operation switch
@@ -102,13 +96,11 @@ public static class HotEntryAggregator
         return sum / samples.Count;
     }
 
-    private static long Percentile(IEnumerable<long> values, double p)
+    // Nearest-rank 95th percentile of a non-empty set: with n values the
+    // rank is ceil(0.95 n), which is always between 1 and n.
+    private static long Percentile95(IEnumerable<long> values)
     {
         var sorted = values.OrderBy(v => v).ToArray();
-        if (sorted.Length == 0) return 0;
-        var rank = (int)Math.Ceiling(p * sorted.Length) - 1;
-        if (rank < 0) rank = 0;
-        if (rank >= sorted.Length) rank = sorted.Length - 1;
-        return sorted[rank];
+        return sorted[(int)Math.Ceiling(0.95 * sorted.Length) - 1];
     }
 }
